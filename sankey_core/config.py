@@ -7,6 +7,12 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 DATA_ROOT = Path(os.environ.get("SANKEY_DATA_ROOT", str(REPOSITORY_ROOT / "data")))
 
+# added by Anna
+NODE_VIEW = "country"            # or "country_chemistry"
+FOCAL_COUNTRY_IDS = [842]        # verify the US id in data/reference/ListOfreference.xlsx
+SHOW_BATTERY = False             # terminal = Cathode (CAM)
+REFERENCE_QUANTITY = 5000        # shrink it, or the focused flows will be tiny slivers
+
 # Main selections. Supported metals: Li, Co, Ni, Mn.
 METAL = "Li"
 YEAR = 2024

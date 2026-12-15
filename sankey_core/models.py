@@ -145,3 +145,4 @@ class Settings:
     flow_transparency_threshold: float = 0.0
     node_transparency_threshold: float = 0.0
     preserved_country_ids: frozenset[int] = frozenset()
+    focal_country_ids: frozenset[int] = frozenset()

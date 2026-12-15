@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from types import ModuleType
 from typing import Any
+from focus import focus_on_countries
 
 import pandas as pd
 
@@ -204,6 +205,12 @@ def settings_from_module(module: ModuleType) -> Settings:
         preserved_country_ids = frozenset(int(value) for value in raw_preserved_country_ids)
     except (TypeError, ValueError) as exc:
         raise ValueError("PRESERVE_COUNTRY_IDS must contain numeric country ids.") from exc
+    # NEW
+    try:
+        focal_country_ids = frozenset(int(v) for v in getattr(module, "FOCAL_COUNTRY_IDS", ()))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("FOCAL_COUNTRY_IDS must contain numeric country ids.") from exc
+
     post_trade_hs = {
         str(key): {str(hs): float(factor) for hs, factor in dict(value).items()}
         for key, value in dict(_setting(module, "POST_TRADE_HS")).items()
@@ -343,6 +350,7 @@ def settings_from_module(module: ModuleType) -> Settings:
         flow_transparency_threshold=float(getattr(module, "FLOW_TRANSPARENCY_THRESHOLD", 0.0)),
         node_transparency_threshold=float(getattr(module, "NODE_TRANSPARENCY_THRESHOLD", 0.0)),
         preserved_country_ids=preserved_country_ids,
+        focal_country_ids=focal_country_ids,   # NEW
     )
     if settings.year < 1900 or settings.year > 2200:
         raise ValueError(f"YEAR is outside the supported range: {settings.year}")
@@ -440,6 +448,13 @@ def run_pipeline(settings: Settings) -> dict[str, str]:
     reference = load_reference(settings.reference_file, required_ids)
     result = build_flow_graph(settings, route, production, reference, trade_by_transition)
     balance_check = _verify_balance(result.balance_rows, result.stage_rows)
+    if settings.focal_country_ids:
+        if settings.cathode_view == "chemistry_only":
+            raise ValueError(
+                "FOCAL_COUNTRY_IDS needs NODE_VIEW='country' or 'country_chemistry'; "
+                "chemistry_only nodes are global and lose country identity."
+            )
+        result = focus_on_countries(result, stages[-1].key, settings.focal_country_ids)
     figure = make_figure(
         nodes=result.nodes,
         links=result.links,

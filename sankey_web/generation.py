@@ -146,6 +146,7 @@ def _config_module(payload: dict[str, Any], session_id: str, output_root: Path) 
             minimum=0.0,
         ),
         PRESERVE_COUNTRY_IDS=[int(value) for value in payload.get("preservedCountryIds", [])],
+        FOCAL_COUNTRY_IDS=[int(v) for v in payload.get("focalCountryIds", [])],
         CHEMISTRY_STAGE_SCOPE=str(payload.get("chemistryStageScope") or "both"),
         MERGE_LMFP_INTO_LFP=bool(payload.get("mergeLmfpIntoLfp", True)),
         SHARED_HS_TRADE_OWNER=str(payload.get("sharedHsTradeOwner") or "downstream"),
